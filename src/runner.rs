@@ -106,6 +106,7 @@ fn parse_test(test_path: &Path, config: &TestConfig) -> InnerTestResult<Test> {
     file.read_to_string(&mut contents)
         .map_err(|err| InnerTestError::IoError(test_path.to_owned(), err))?;
 
+    let mut found_command = false;
     let mut state = TestParseState::Neutral;
     for line in contents.lines() {
         if line.starts_with(&config.test_line_prefix) {
@@ -147,7 +148,9 @@ fn parse_test(test_path: &Path, config: &TestConfig) -> InnerTestResult<Test> {
                 })?);
             } else {
                 append_line(&mut rest, line);
+                continue;
             }
+            found_command = true;
         } else {
             // Both expected_stdout and expected_stderr need a blank line at the end,
             // the order here implicitly skips that newline.
@@ -156,6 +159,14 @@ fn parse_test(test_path: &Path, config: &TestConfig) -> InnerTestResult<Test> {
             }
             state = TestParseState::Neutral;
         }
+    }
+
+    if !found_command {
+        eprintln!(
+            "warning: no test commands found in {}. Check the test prefix {:?}, including any trailing spaces.",
+            test_path.display(),
+            config.test_line_prefix
+        );
     }
 
     // Remove \r from strings for windows compatibility. This means we
