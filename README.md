@@ -149,6 +149,10 @@ this can be used to easily re-run a set of tests with different arguments.
 
 ### Advanced Usage
 
+If a file contains no recognized test commands, goldentests warns and still runs the test.
+Check the spacing in your prefix. For example, `// args: --run` requires the prefix `"// "`.
+To explicitly expect no output, use an empty command such as `// expected stdout:`.
+
 Here is the full set of keywords goldentests looks for in the file:
 
 - `args: <single-line-string>`: Anything after this keyword will be used as command-line arguments for the
